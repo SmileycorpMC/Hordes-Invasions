@@ -29,6 +29,7 @@ import net.smileycorp.hordes.invasions.event.HordeBuildSpawnDataEvent;
 import net.smileycorp.hordes.invasions.event.HordePlayerEvent;
 import net.smileycorp.hordes.invasions.event.HordeSpawnEntityEvent;
 
+import java.util.List;
 import java.util.Map;
 
 public class DataRegistry {
@@ -44,6 +45,7 @@ public class DataRegistry {
 	}
 
 	private static void registerValues() {
+		registerValue(Constants.loc("static"), StaticValue::deserialize);
 		UnaryOperation.values().forEach(operation -> registerValue(Constants.loc(operation.getName()),
 				UnaryOperationValue.of(operation)::deserialize));
 		BinaryOperation.values().forEach(operation -> registerValue(Constants.loc(operation.getName()),
@@ -58,6 +60,13 @@ public class DataRegistry {
 		registerValue(Constants.loc("spawn_table"), SpawnTableValue::deserialize);
 		registerValue(Constants.loc("get_variable"), VariableValue::deserialize);
 		registerValue(Constants.loc("get_global"), GlobalValue::deserialize);
+		registerValue(Constants.loc("case"), CaseValue::deserialize);
+		registerValue(Constants.loc("cast"), CastValue::deserialize);
+		registerValue(Constants.loc("random_float"), RandomDoubleValue::deserialize);
+		registerValue(Constants.loc("random_double"), RandomDoubleValue::deserialize);
+		registerValue(Constants.loc("gaussian"), GaussianValue::deserialize);
+		registerValue(Constants.loc("random_range"), RandomRangeValue::deserialize);
+		registerValue(Constants.loc("regional_difficulty"), RandomRangeValue::deserialize);
 	}
 
 	public static void registerConditions() {
@@ -143,7 +152,7 @@ public class DataRegistry {
 		if (json instanceof JsonNull) throw new HordesParsingException("No value present");
 		if (json.isJsonObject()) {
 			JsonObject obj = json.getAsJsonObject();
-			if (obj.has("name") && obj.has("value")) {
+			if (obj.has("name")) {
 				try {
 					ResourceLocation loc = new ResourceLocation(obj.get("name").getAsString());
 					Value.Deserializer getter = VALUES.get(loc);
@@ -198,6 +207,11 @@ public class DataRegistry {
 			HordesLogger.logError("Error parsing nbt for entity " + name + " " + e.getMessage(), e);
 		}
 		return nbt;
+	}
+
+	public static <T extends HordePlayerEvent> boolean canApply(List<Condition> conditions, HordeContext<T> ctx) {
+		for (Condition condition : conditions) if (!condition.apply(ctx)) return false;
+		return true;
 	}
 
 }
