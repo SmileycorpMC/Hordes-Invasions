@@ -27,7 +27,8 @@ public class RandomFunction<T extends HordePlayerEvent> implements NestedHordeFu
     @Override
     public void apply(HordeContext<T> ctx) {
         if (ctx.getEventClass() != clazz) return;
-        List<HordeFunction<T>> functions = this.functions.stream().filter(pair -> canApply(pair.getFirst(), ctx)).map(Pair::getSecond).toList();
+        List<HordeFunction<T>> functions = this.functions.stream().filter(pair ->
+                DataRegistry.canApply(pair.getFirst(), ctx)).map(Pair::getSecond).toList();
         if (functions.isEmpty()) return;
         functions.get(ctx.getRandom().nextInt(functions.size())).apply(ctx);
     }

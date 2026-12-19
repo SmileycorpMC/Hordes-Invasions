@@ -31,7 +31,7 @@ public class WeightedRandomFunction<T extends HordePlayerEvent> implements Neste
     public void apply(HordeContext<T> ctx) {
         if (ctx.getEventClass() != clazz) return;
         WeightedOutputs<HordeFunction<T>> functions = new WeightedOutputs<>(1, this.functions.stream().
-                filter(pair -> canApply(pair.getFirst(), ctx))
+                filter(pair -> DataRegistry.canApply(pair.getFirst(), ctx))
                 .map(WeightedRandomFunction::mapEntry).toList());
         if (functions.isEmpty()) return;
         functions.getResults(ctx.getRandom()).forEach(func -> func.apply(ctx));

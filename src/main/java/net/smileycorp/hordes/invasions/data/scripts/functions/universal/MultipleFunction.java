@@ -28,7 +28,7 @@ public class MultipleFunction<T extends HordePlayerEvent> implements NestedHorde
     public void apply(HordeContext<T> ctx) {
         if (ctx.getEventClass() != clazz) return;
         for (Pair<List<Condition>, HordeFunction<T>> pair : functions) {
-            if (canApply(pair.getFirst(), ctx)) pair.getSecond().apply(ctx);
+            if (DataRegistry.canApply(pair.getFirst(), ctx)) pair.getSecond().apply(ctx);
             if (ctx.isBroken()) break;
         }
         ctx.resetState();
